@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>All Problem One Solution — Civic Grievance Redressal</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              saffron: "#ff9933",
+              indiaGreen: "#138808",
+              navyBlue: "#000080",
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Leaflet Maps CSS & JS -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/styles.css" />
+  </head>
+  <body
+    class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased"
+  >
+    <!-- Top Tricolor Accent Line -->
+    <div class="tricolor-stripe w-full"></div>
+
+    <!-- Main Navigation Bar -->
+    <header class="sticky top-0 z-40 glass-header border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+          <!-- Logo & Brand -->
+          <div
+            class="flex items-center space-x-3 cursor-pointer"
+            onclick="switchTab('home')"
+          >
+            <div
+              class="w-10 h-10 rounded-xl bg-blue-900 flex items-center justify-center text-white shadow-md"
+            >
+              <i data-lucide="landmark" class="w-6 h-6 text-amber-400"></i>
+            </div>
+            <div>
+              <div class="flex items-center space-x-2">
+                <span
+                  class="font-extrabold text-lg sm:text-xl tracking-tight text-blue-950"
+                  data-i18n="app_title"
+                  >All Problem One Solution</span
+                >
+                <span
+                  class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold uppercase rounded-full tricolor-badge text-orange-800"
+                  >Gov-Ready</span
+                >
+              </div>
+              <p
+                class="text-[11px] font-medium text-slate-500 tracking-wide"
+                data-i18n="app_tagline"
+              >
+                One Simple App To Help Citizens Report Problems To The Right
+                Department
+              </p>
+            </div>
+          </div>
+
+          <!-- Desktop Navigation Links -->
+          <nav
+            class="hidden md:flex items-center space-x-1 lg:space-x-4 text-sm"
+          >
+            <button
+              onclick="switchTab('home')"
+              class="nav-link px-3 py-2 rounded-lg text-blue-700 font-bold border-b-2 border-blue-700 transition-all"
+              data-tab="home"
+            >
+              <span data-i18n="nav_home">Home</span>
+            </button>
+            <button
+              onclick="switchTab('report')"
+              class="nav-link px-3 py-2 rounded-lg text-slate-600 hover:text-blue-700 font-medium transition-all"
+              data-tab="report"
+            >
+              <span data-i18n="nav_report">Report Problem</span>
+            </button>
+            <button
+              onclick="switchTab('track')"
+              class="nav-link px-3 py-2 rounded-lg text-slate-600 hover:text-blue-700 font-medium transition-all"
+              data-tab="track"
+            >
+              <span data-i18n="nav_track">Track Grievance</span>
+            </button>
+            <button
+              onclick="switchTab('community')"
+              class="nav-link px-3 py-2 rounded-lg text-slate-600 hover:text-blue-700 font-medium transition-all"
+              data-tab="community"
+            >
+              <span data-i18n="nav_community">Community Feed</span>
+            </button>
+            <button
+              onclick="switchTab('helplines')"
+              class="nav-link px-3 py-2 rounded-lg text-slate-600 hover:text-blue-700 font-medium transition-all"
+              data-tab="helplines"
+            >
+              <span data-i18n="nav_helplines">Helplines</span>
+            </button>
+          </nav>
+
+          <!-- Right Controls (Language & Fast Report Button) -->
+          <div class="flex items-center space-x-2">
+            <!-- Language Toggle -->
+            <div
+              class="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200 text-xs"
+            >
+              <button
+                onclick="setLanguage('en')"
+                class="lang-btn px-2 py-1 rounded font-bold bg-blue-900 text-white transition-all"
+                data-lang="en"
+              >
+                EN
+              </button>
+              <button
+                onclick="setLanguage('hi')"
+                class="lang-btn px-2 py-1 rounded font-bold text-slate-600 hover:text-blue-900 transition-all"
+                data-lang="hi"
+              >
+                हिन्दी
+              </button>
+              <button
+                onclick="setLanguage('mr')"
+                class="lang-btn px-2 py-1 rounded font-bold text-slate-600 hover:text-blue-900 transition-all"
+                data-lang="mr"
+              >
+                मराठी
+              </button>
+            </div>
+
+            <button
+              onclick="switchTab('report')"
+              class="hidden sm:inline-flex items-center px-4 py-2 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow transition-all"
+            >
+              <i data-lucide="plus-circle" class="w-4 h-4 mr-1.5"></i>
+              <span data-i18n="btn_report_now">Report Problem</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Bottom Navigation (Visible on mobile) -->
+      <div
+        class="md:hidden flex items-center justify-around border-t border-slate-200 py-2 bg-white text-[11px] font-medium text-slate-600"
+      >
+        <button
+          onclick="switchTab('home')"
+          class="flex flex-col items-center py-1"
+        >
+          <i data-lucide="home" class="w-4 h-4"></i>
+          <span>Home</span>
+        </button>
+        <button
+          onclick="switchTab('report')"
+          class="flex flex-col items-center py-1 text-orange-600 font-bold"
+        >
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Report</span>
+        </button>
+        <button
+          onclick="switchTab('track')"
+          class="flex flex-col items-center py-1"
+        >
+          <i data-lucide="search" class="w-4 h-4"></i>
+          <span>Track</span>
+        </button>
+        <button
+          onclick="switchTab('community')"
+          class="flex flex-col items-center py-1"
+        >
+          <i data-lucide="map-pin" class="w-4 h-4"></i>
+          <span>Nearby</span>
+        </button>
+        <button
+          onclick="switchTab('helplines')"
+          class="flex flex-col items-center py-1"
+        >
+          <i data-lucide="phone-call" class="w-4 h-4"></i>
+          <span>Helplines</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <!-- ==================== TAB: HOME ==================== -->
+      <section id="tab-home" class="tab-content space-y-10">
+        <!-- Hero Banner -->
+        <div
+          class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-950 via-blue-900 to-indigo-950 text-white p-8 sm:p-12 shadow-xl"
+        >
+          <div
+            class="absolute -right-12 -bottom-12 opacity-10 pointer-events-none"
+          >
+            <i data-lucide="building-2" class="w-96 h-96"></i>
+          </div>
+
+          <div class="relative z-10 max-w-3xl">
+            <div
+              class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 text-amber-300 text-xs font-semibold mb-4 backdrop-blur-md border border-white/15"
+            >
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>AI-Assisted Citizen Grievance Redressal</span>
+            </div>
+
+            <h1
+              class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight"
+              data-i18n="hero_title"
+            >
+              Civic Problem? Report It in Simple Words.
+            </h1>
+
+            <p
+              class="mt-4 text-base sm:text-lg text-blue-100/90 leading-relaxed"
+              data-i18n="hero_desc"
+            >
+              From potholes and overflowing garbage to water leaks and dark
+              streetlights. Tell us what is wrong, and our AI automatically
+              routes your grievance to the exact verified government authority.
+            </p>
+
+            <div class="mt-8 flex flex-wrap gap-4">
+              <button
+                onclick="switchTab('report')"
+                class="px-6 py-3.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm shadow-lg hover:shadow-orange-500/25 transition-all flex items-center"
+              >
+                <i data-lucide="file-plus" class="w-5 h-5 mr-2"></i>
+                <span data-i18n="btn_report_now">Report a Problem Now</span>
+              </button>
+              <button
+                onclick="switchTab('track')"
+                class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm backdrop-blur-md border border-white/20 transition-all flex items-center"
+              >
+                <i data-lucide="search" class="w-5 h-5 mr-2"></i>
+                <span data-i18n="btn_track_existing">Track Reference ID</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- How All Problem One Solution Works (4 Steps) -->
+        <div>
+          <div class="text-center max-w-2xl mx-auto mb-8">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              How It Works
+            </h2>
+            <p class="text-sm text-slate-500 mt-2">
+              Zero confusion about which government office to visit. We simplify
+              everything for you in 4 easy steps.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div
+              class="p-6 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col items-center text-center"
+            >
+              <div
+                class="w-12 h-12 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center font-extrabold text-lg mb-4"
+              >
+                1
+              </div>
+              <h3 class="font-bold text-slate-900 text-base">
+                Describe in Plain Words
+              </h3>
+              <p class="text-xs text-slate-500 mt-2">
+                Speak or type your problem in Hindi, English, or Marathi. No
+                legal jargon required.
+              </p>
+            </div>
+
+            <div
+              class="p-6 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col items-center text-center"
+            >
+              <div
+                class="w-12 h-12 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-extrabold text-lg mb-4"
+              >
+                2
+              </div>
+              <h3 class="font-bold text-slate-900 text-base">
+                AI Identifies Authority
+              </h3>
+              <p class="text-xs text-slate-500 mt-2">
+                Our routing engine identifies whether it's Municipal Corp, PWD,
+                Jal Board, or DISCOM.
+              </p>
+            </div>
+
+            <div
+              class="p-6 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col items-center text-center"
+            >
+              <div
+                class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-extrabold text-lg mb-4"
+              >
+                3
+              </div>
+              <h3 class="font-bold text-slate-900 text-base">
+                Review Formal Petition
+              </h3>
+              <p class="text-xs text-slate-500 mt-2">
+                Review auto-drafted formal petition with SLA timeframe and
+                pinpoint GPS coordinates.
+              </p>
+            </div>
+
+            <div
+              class="p-6 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col items-center text-center"
+            >
+              <div
+                class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-lg mb-4"
+              >
+                4
+              </div>
+              <h3 class="font-bold text-slate-900 text-base">
+                Track to Resolution
+              </h3>
+              <p class="text-xs text-slate-500 mt-2">
+                Get unique Reference ID, download official PDF petition, and
+                track real-time progress.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Verified Authorities Network Badge Row -->
+        <div class="p-6 bg-slate-100 rounded-2xl border border-slate-200">
+          <div
+            class="text-xs font-bold text-slate-500 uppercase tracking-wider text-center mb-4"
+          >
+            Verified Government Authorities & Portals Integrated
+          </div>
+          <div
+            class="flex flex-wrap items-center justify-center gap-3 text-xs font-semibold text-slate-700"
+          >
+            <span
+              class="px-3 py-1.5 bg-white rounded-lg shadow-sm border border-slate-200"
+              >🏛️ Municipal Corporation of Delhi (MCD)</span
+            >
+            <span
+              class="px-3 py-1.5 bg-white rounded-lg shadow-sm border border-slate-200"
+              >🏛️ Brihanmumbai Municipal Corp (BMC)</span
+            >
+            <span
+              class="px-3 py-1.5 bg-white rounded-lg shadow-sm border border-slate-200"
+              >🏛️ Bruhat Bengaluru Mahanagara Palike (BBMP)</span
+            >
+            <span
+              class="px-3 py-1.5 bg-white rounded-lg shadow-sm border border-slate-200"
+              >🏛️ Public Works Department (PWD)</span
+            >
+            <span
+              class="px-3 py-1.5 bg-white rounded-lg shadow-sm border border-slate-200"
+              >💧 Delhi Jal Board / BWSSB</span
+            >
+            <span
+              class="px-3 py-1.5 bg-white rounded-lg shadow-sm border border-slate-200"
+              >⚡ State Electricity Boards (DISCOMs)</span
+            >
+            <span
+              class="px-3 py-1.5 bg-white rounded-lg shadow-sm border border-slate-200"
+              >🇮🇳 CPGRAMS Central Portal</span
+            >
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB: REPORT PROBLEM (WIZARD) ==================== -->
+      <section id="tab-report" class="tab-content hidden space-y-6">
+        <!-- Stepper Header -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between max-w-2xl mx-auto">
+            <div class="flex items-center space-x-2">
+              <div
+                id="step-dot-1"
+                class="w-8 h-8 rounded-full bg-blue-700 text-white flex items-center justify-center font-bold text-sm shadow-md ring-4 ring-blue-100"
+              >
+                1
+              </div>
+              <span class="hidden sm:inline text-xs font-bold text-slate-800"
+                >Problem</span
+              >
+            </div>
+            <div id="step-line-1" class="flex-1 h-1 bg-slate-200 mx-2"></div>
+            <div class="flex items-center space-x-2">
+              <div
+                id="step-dot-2"
+                class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm"
+              >
+                2
+              </div>
+              <span class="hidden sm:inline text-xs font-bold text-slate-600"
+                >AI Routing</span
+              >
+            </div>
+            <div id="step-line-2" class="flex-1 h-1 bg-slate-200 mx-2"></div>
+            <div class="flex items-center space-x-2">
+              <div
+                id="step-dot-3"
+                class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm"
+              >
+                3
+              </div>
+              <span class="hidden sm:inline text-xs font-bold text-slate-600"
+                >Location & Evidence</span
+              >
+            </div>
+            <div id="step-line-3" class="flex-1 h-1 bg-slate-200 mx-2"></div>
+            <div class="flex items-center space-x-2">
+              <div
+                id="step-dot-4"
+                class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm"
+              >
+                4
+              </div>
+              <span class="hidden sm:inline text-xs font-bold text-slate-600"
+                >Submitted</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 1: Describe Problem -->
+        <div
+          id="report-step-1"
+          class="report-step-view bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6 max-w-3xl mx-auto"
+        >
+          <div>
+            <h2
+              class="text-xl sm:text-2xl font-extrabold text-slate-900"
+              data-i18n="step1_title"
+            >
+              1. Describe the Problem
+            </h2>
+            <p
+              class="text-xs sm:text-sm text-slate-500 mt-1"
+              data-i18n="step1_hint"
+            >
+              Describe the issue in your own simple words. For example: 'Big
+              pothole near metro gate' or 'Garbage bin overflowing for 3 days'.
+            </p>
+          </div>
+
+          <div class="relative">
+            <textarea
+              id="problem-text-input"
+              rows="4"
+              class="w-full p-4 rounded-2xl border border-slate-300 focus:border-blue-700 focus:ring-4 focus:ring-blue-100 text-sm outline-none transition"
+              placeholder="Type or speak your civic problem here in simple words..."
+            ></textarea>
+
+            <button
+              id="btn-voice"
+              onclick="toggleVoiceInput()"
+              class="absolute right-3 bottom-3 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center transition"
+            >
+              <i data-lucide="mic" class="w-4 h-4 mr-1 text-blue-700"></i>
+              <span data-i18n="btn_voice_input">Voice Input</span>
+            </button>
+          </div>
+
+          <!-- Quick Sample Pills -->
+          <div>
+            <div
+              class="text-xs font-bold text-slate-600 mb-2"
+              data-i18n="quick_samples_title"
+            >
+              Or try a common civic sample:
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button
+                onclick="insertSampleText('There is a large dangerous pothole near the DAV school main gate causing vehicle accidents.')"
+                class="text-xs px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition"
+              >
+                🕳️ Large Pothole near School
+              </button>
+              <button
+                onclick="insertSampleText('Garbage container overflowing on corner of the street for 4 days with foul smell and stray animals.')"
+                class="text-xs px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition"
+              >
+                🗑️ Overflowing Garbage Dump
+              </button>
+              <button
+                onclick="insertSampleText('Main drinking water supply pipeline has burst and clean water is gushing across the road.')"
+                class="text-xs px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition"
+              >
+                💧 Drinking Water Pipe Burst
+              </button>
+              <button
+                onclick="insertSampleText('Streetlights on main road not working for 5 days, completely dark and unsafe at night.')"
+                class="text-xs px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition"
+              >
+                💡 Streetlights Blackout
+              </button>
+              <button
+                onclick="insertSampleText('Open sewer manhole cover broken on main market road, huge accident hazard for children.')"
+                class="text-xs px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition"
+              >
+                ⚠️ Open Manhole Danger
+              </button>
+            </div>
+          </div>
+
+          <button
+            id="btn-analyze"
+            onclick="runAiAnalysis()"
+            class="w-full py-4 bg-blue-900 hover:bg-blue-950 text-white rounded-2xl font-bold text-sm shadow-md transition flex items-center justify-center"
+          >
+            <i
+              id="analyze-spinner"
+              data-lucide="loader-2"
+              class="w-5 h-5 animate-spin mr-2 hidden"
+            ></i>
+            <span id="analyze-btn-text" data-i18n="btn_analyze_ai"
+              >Analyze & Identify Authority with AI</span
+            >
+          </button>
+        </div>
+
+        <!-- STEP 2: AI Classification & Routing Review -->
+        <div
+          id="report-step-2"
+          class="report-step-view hidden bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6 max-w-3xl mx-auto"
+        >
+          <div class="flex items-center justify-between">
+            <div>
+              <h2
+                class="text-xl sm:text-2xl font-extrabold text-slate-900"
+                data-i18n="step2_title"
+              >
+                2. AI Authority Routing & Drafted Petition
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Verified against municipal jurisdiction rules and citizen
+                charter.
+              </p>
+            </div>
+            <span
+              id="res-confidence"
+              class="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-xs font-bold"
+              >95% Match</span
+            >
+          </div>
+
+          <!-- Mapped Authority Card -->
+          <div
+            class="p-5 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 space-y-3"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div
+                class="text-xs font-bold text-blue-900 uppercase tracking-wide"
+                data-i18n="step2_matched_dept"
+              >
+                Identified Responsible Authority
+              </div>
+              <div
+                id="res-urgency-badge"
+                class="px-3 py-1 text-xs font-bold rounded-full bg-orange-100 text-orange-800"
+              >
+                High
+              </div>
+            </div>
+            <div
+              id="res-authority-name"
+              class="text-lg sm:text-xl font-extrabold text-blue-950"
+            >
+              Municipal Corporation of Delhi (MCD)
+            </div>
+            <div
+              id="res-department-name"
+              class="text-sm font-semibold text-blue-800"
+            >
+              Roads & Highway Maintenance Division
+            </div>
+
+            <div
+              class="grid grid-cols-2 gap-2 pt-2 border-t border-blue-200/60 text-xs"
+            >
+              <div>
+                <span class="text-slate-500" data-i18n="step2_category"
+                  >Category:</span
+                >
+                <span
+                  id="res-category-display"
+                  class="font-bold text-slate-800 ml-1"
+                  >Roads & Potholes</span
+                >
+              </div>
+              <div>
+                <span class="text-slate-500" data-i18n="step2_sla"
+                  >SLA Turnaround:</span
+                >
+                <span id="res-sla-hours" class="font-bold text-slate-800 ml-1"
+                  >48 Hours</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Smart Duplicate Detection Banner -->
+          <div
+            id="duplicate-alert-banner"
+            class="hidden p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 shadow-sm space-y-2 animate-fade-in"
+          >
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600"></i>
+                <span class="font-extrabold text-amber-900 text-xs sm:text-sm">
+                  Similar Active Complaint Found Nearby!
+                </span>
+              </div>
+              <span id="duplicate-count-badge" class="px-2 py-0.5 bg-amber-200 text-amber-800 rounded-full text-[10px] font-bold">1 Found</span>
+            </div>
+            <p class="text-xs text-amber-700">
+              Someone nearby has already reported a related issue. You can boost their complaint with a civic upvote instead of filing a duplicate:
+            </p>
+            <div id="duplicate-matches-container" class="space-y-2 pt-1"></div>
+          </div>
+
+          <!-- AI Drafted Petition Preview (Editable) -->
+          <div class="space-y-2">
+            <label
+              class="text-xs font-bold text-slate-700"
+              data-i18n="step2_review_draft"
+              >Review Formal Complaint Draft</label
+            >
+            <input
+              id="draft-title"
+              type="text"
+              class="w-full p-3 rounded-xl border border-slate-300 font-bold text-sm outline-none focus:border-blue-700"
+            />
+            <textarea
+              id="draft-complaint"
+              rows="6"
+              class="w-full p-4 rounded-xl border border-slate-300 font-mono text-xs leading-relaxed outline-none focus:border-blue-700 text-slate-700"
+            ></textarea>
+          </div>
+
+          <!-- Key Points & Channels -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <div class="text-xs font-bold text-slate-700 mb-2">
+                AI Routing Rationale:
+              </div>
+              <ul id="res-key-points" class="space-y-1"></ul>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-slate-700 mb-2">
+                Verified Channels:
+              </div>
+              <div id="res-channels" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <div class="flex gap-4 pt-2">
+            <button
+              onclick="setReportStep(1)"
+              class="px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition"
+            >
+              ← Back
+            </button>
+            <button
+              onclick="setReportStep(3)"
+              class="flex-1 py-3.5 bg-blue-900 hover:bg-blue-950 text-white rounded-xl font-bold text-sm shadow transition flex items-center justify-center"
+            >
+              <span data-i18n="btn_next_location"
+                >Proceed to Location & Evidence</span
+              >
+              →
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3: Location, Photo & Contact Info -->
+        <div
+          id="report-step-3"
+          class="report-step-view hidden bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6 max-w-3xl mx-auto"
+        >
+          <div>
+            <h2
+              class="text-xl sm:text-2xl font-extrabold text-slate-900"
+              data-i18n="step3_title"
+            >
+              3. Location & Evidence
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Accurate location and photos help field teams inspect and resolve
+              swiftly.
+            </p>
+          </div>
+
+          <!-- City & Street Address -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label
+                class="text-xs font-bold text-slate-700"
+                data-i18n="step3_city_label"
+                >City / Municipal Area</label
+              >
+              <select
+                id="report-city"
+                onchange="onReportCityChange()"
+                class="w-full mt-1 p-3 rounded-xl border border-slate-300 text-sm font-semibold outline-none focus:border-blue-700"
+              ></select>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-slate-700"
+                >Ward / Zone (Optional)</label
+              >
+              <input
+                id="report-ward"
+                type="text"
+                placeholder="e.g. Ward 24, Shahdara Zone"
+                class="w-full mt-1 p-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-700"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label
+              class="text-xs font-bold text-slate-700"
+              data-i18n="step3_address_label"
+              >Exact Location / Street Address</label
+            >
+            <input
+              id="report-address"
+              type="text"
+              placeholder="e.g. Main Vikas Marg, Opposite DAV School"
+              class="w-full mt-1 p-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-700"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label
+                class="text-xs font-bold text-slate-700"
+                data-i18n="step3_landmark_label"
+                >Landmark (Optional)</label
+              >
+              <input
+                id="report-landmark"
+                type="text"
+                placeholder="e.g. Near Metro Gate #2"
+                class="w-full mt-1 p-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-700"
+              />
+            </div>
+            <div>
+              <label
+                class="text-xs font-bold text-slate-700"
+                data-i18n="step3_pin_label"
+                >PIN Code</label
+              >
+              <input
+                id="report-pincode"
+                type="text"
+                placeholder="e.g. 110092"
+                class="w-full mt-1 p-3 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-700"
+              />
+            </div>
+          </div>
+
+          <!-- Interactive Leaflet Map -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span
+                class="text-xs font-bold text-slate-700"
+                data-i18n="step3_map_hint"
+                >Click on the map or use GPS:</span
+              >
+              <button
+                id="btn-gps"
+                onclick="detectUserLocation()"
+                class="px-3 py-1 bg-blue-50 text-blue-800 rounded-lg text-xs font-bold hover:bg-blue-100 flex items-center transition"
+              >
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 mr-1"></i>
+                <span data-i18n="btn_locate_me">Detect My GPS Location</span>
+              </button>
+            </div>
+
+            <div id="map"></div>
+
+            <div class="flex gap-4 text-xs font-mono text-slate-500">
+              <div>
+                Lat:
+                <input
+                  id="report-lat"
+                  type="text"
+                  readonly
+                  class="bg-transparent font-bold text-slate-700 w-24"
+                />
+              </div>
+              <div>
+                Lng:
+                <input
+                  id="report-lng"
+                  type="text"
+                  readonly
+                  class="bg-transparent font-bold text-slate-700 w-24"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Evidence Photo Upload -->
+          <div class="space-y-2">
+            <label
+              class="text-xs font-bold text-slate-700"
+              data-i18n="step3_photo_label"
+              >Upload Photo Evidence (Optional)</label
+            >
+            <input
+              type="file"
+              id="photo-file-input"
+              accept="image/*"
+              onchange="handlePhotoUpload(this)"
+              class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+            />
+            <input type="hidden" id="report-photo-url" />
+            <div id="photo-upload-status" class="text-xs text-slate-500"></div>
+            <div id="photo-preview" class="hidden mt-2">
+              <img
+                id="photo-preview-img"
+                src=""
+                alt="Evidence Preview"
+                class="h-32 rounded-xl object-cover border border-slate-200 shadow-sm"
+              />
+            </div>
+          </div>
+
+          <!-- Citizen Contact Details -->
+          <div
+            class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3"
+          >
+            <div
+              class="text-xs font-bold text-slate-800 uppercase tracking-wide"
+            >
+              Complainant Contact Details
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label
+                  class="text-[11px] font-bold text-slate-600"
+                  data-i18n="step3_citizen_name"
+                  >Your Full Name</label
+                >
+                <input
+                  id="report-citizen-name"
+                  type="text"
+                  placeholder="e.g. Aarav Sharma"
+                  class="w-full mt-0.5 p-2.5 rounded-lg border border-slate-300 text-xs outline-none focus:border-blue-700"
+                />
+              </div>
+              <div>
+                <label
+                  class="text-[11px] font-bold text-slate-600"
+                  data-i18n="step3_citizen_phone"
+                  >Mobile Number</label
+                >
+                <input
+                  id="report-citizen-phone"
+                  type="tel"
+                  placeholder="+91 98765 43210"
+                  class="w-full mt-0.5 p-2.5 rounded-lg border border-slate-300 text-xs outline-none focus:border-blue-700"
+                />
+              </div>
+              <div>
+                <label
+                  class="text-[11px] font-bold text-slate-600"
+                  data-i18n="step3_citizen_email"
+                  >Email (Optional)</label
+                >
+                <input
+                  id="report-citizen-email"
+                  type="email"
+                  placeholder="name@example.com"
+                  class="w-full mt-0.5 p-2.5 rounded-lg border border-slate-300 text-xs outline-none focus:border-blue-700"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex gap-4 pt-2">
+            <button
+              onclick="setReportStep(2)"
+              class="px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition"
+            >
+              ← Back
+            </button>
+            <button
+              id="btn-submit-final"
+              onclick="submitFinalGrievance()"
+              class="flex-1 py-4 bg-orange-600 hover:bg-orange-700 text-white rounded-2xl font-bold text-sm shadow-md transition flex items-center justify-center"
+            >
+              <i data-lucide="send" class="w-5 h-5 mr-2"></i>
+              <span data-i18n="btn_submit_grievance"
+                >Submit Official Grievance</span
+              >
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 4: Submission Success & Reference Code -->
+        <div
+          id="report-step-4"
+          class="report-step-view hidden bg-white p-8 sm:p-12 rounded-3xl border border-slate-200 shadow-sm text-center space-y-6 max-w-2xl mx-auto"
+        >
+          <div
+            class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-md"
+          >
+            <i data-lucide="check" class="w-10 h-10"></i>
+          </div>
+
+          <div>
+            <h2
+              class="text-2xl sm:text-3xl font-extrabold text-slate-900"
+              data-i18n="step4_success_title"
+            >
+              Grievance Filed Successfully!
+            </h2>
+            <p
+              class="text-xs sm:text-sm text-slate-500 mt-2"
+              data-i18n="step4_success_desc"
+            >
+              Your grievance has been cataloged and officially queued for the
+              designated department field team.
+            </p>
+          </div>
+
+          <!-- Unique Reference ID Box -->
+          <div
+            class="p-6 bg-slate-50 border-2 border-dashed border-blue-300 rounded-2xl inline-block max-w-md w-full"
+          >
+            <div
+              class="text-xs font-bold text-slate-500 uppercase tracking-wider"
+              data-i18n="step4_ref_label"
+            >
+              Your Unique Reference Tracking ID:
+            </div>
+            <div
+              id="success-ref-id"
+              class="text-2xl sm:text-3xl font-mono font-extrabold text-blue-900 mt-1"
+            >
+              APOS-2026-XXXXX
+            </div>
+            <button
+              onclick="copySuccessReference()"
+              class="mt-2 text-xs font-bold text-blue-700 hover:text-blue-900 flex items-center justify-center mx-auto"
+            >
+              <i data-lucide="copy" class="w-3.5 h-3.5 mr-1"></i>
+              <span>Copy Reference Code</span>
+            </button>
+          </div>
+
+          <!-- Share & Track Action Buttons -->
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button
+              id="btn-share-whatsapp"
+              onclick="shareGrievanceWhatsApp()"
+              class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow flex items-center transition"
+            >
+              <i data-lucide="share-2" class="w-4 h-4 mr-1.5"></i>
+              <span>Share on WhatsApp</span>
+            </button>
+            <button
+              id="btn-download-success-pdf"
+              class="px-5 py-3 rounded-xl bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs shadow flex items-center transition"
+            >
+              <i data-lucide="download" class="w-4 h-4 mr-1.5"></i>
+              <span data-i18n="btn_download_pdf">Download PDF</span>
+            </button>
+            <button
+              id="btn-track-success"
+              class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition flex items-center"
+            >
+              <i data-lucide="activity" class="w-4 h-4 mr-1.5"></i>
+              <span data-i18n="btn_view_status">Track Live Status</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB: TRACK GRIEVANCE ==================== -->
+      <section id="tab-track" class="tab-content hidden space-y-6">
+        <!-- Lookup Input Bar -->
+        <div
+          class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm max-w-2xl mx-auto space-y-4"
+        >
+          <div class="text-center">
+            <h2
+              class="text-xl sm:text-2xl font-extrabold text-slate-900"
+              data-i18n="track_title"
+            >
+              Track Your Grievance
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">
+              Enter your All Problem One Solution reference tracking ID below to
+              view live resolution updates.
+            </p>
+          </div>
+
+          <div class="flex gap-2">
+            <input
+              id="track-input"
+              type="text"
+              placeholder="Enter Reference ID (e.g. APOS-2026-1001)"
+              class="flex-1 p-3.5 rounded-xl border border-slate-300 font-mono text-sm uppercase outline-none focus:border-blue-700"
+            />
+            <button
+              id="btn-track-search"
+              onclick="searchGrievance()"
+              class="px-6 py-3.5 bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs rounded-xl shadow transition flex items-center"
+            >
+              <i data-lucide="search" class="w-4 h-4 mr-1.5"></i>
+              <span data-i18n="btn_search_track">Check Status</span>
+            </button>
+          </div>
+
+          <div
+            class="flex items-center justify-center space-x-2 text-xs text-slate-500"
+          >
+            <span>Try sample references:</span>
+            <button
+              onclick="document.getElementById('track-input').value='APOS-2026-1001'; searchGrievance();"
+              class="text-blue-700 font-mono hover:underline"
+            >
+              APOS-2026-1001
+            </button>
+            <span>•</span>
+            <button
+              onclick="document.getElementById('track-input').value='APOS-2026-1002'; searchGrievance();"
+              class="text-blue-700 font-mono hover:underline"
+            >
+              APOS-2026-1002
+            </button>
+            <span>•</span>
+            <button
+              onclick="document.getElementById('track-input').value='APOS-2026-1003'; searchGrievance();"
+              class="text-blue-700 font-mono hover:underline"
+            >
+              APOS-2026-1003
+            </button>
+          </div>
+        </div>
+
+        <!-- Grievance Not Found Warning -->
+        <div
+          id="track-not-found"
+          class="hidden bg-amber-50 border border-amber-200 p-6 rounded-2xl text-center max-w-xl mx-auto"
+        >
+          <i
+            data-lucide="alert-circle"
+            class="w-8 h-8 text-amber-600 mx-auto mb-2"
+          ></i>
+          <h4 class="font-bold text-amber-900 text-sm">
+            Reference ID Not Found
+          </h4>
+          <p class="text-xs text-amber-700 mt-1">
+            Please double-check the tracking ID or file a new problem.
+          </p>
+        </div>
+
+        <!-- Tracking Result Details Card -->
+        <div
+          id="track-result"
+          class="hidden bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm max-w-3xl mx-auto space-y-6"
+        >
+          <!-- Header Info -->
+          <div
+            class="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-slate-200"
+          >
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span
+                  id="track-ref-badge"
+                  class="font-mono text-sm font-extrabold text-blue-900 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200"
+                  >CCI-2026-XXXX</span
+                >
+                <span
+                  id="track-status-badge"
+                  class="px-3 py-1 rounded-full text-xs font-bold"
+                  >In Progress</span
+                >
+                <span
+                  id="track-sla-countdown"
+                  class="px-2.5 py-1 rounded-full text-xs font-bold flex items-center"
+                ></span>
+              </div>
+              <h3
+                id="track-title-display"
+                class="font-extrabold text-slate-900 text-lg sm:text-xl mt-2"
+              >
+                Grievance Title
+              </h3>
+              <p
+                id="track-location-display"
+                class="text-xs text-slate-500 mt-1 flex items-center"
+              >
+                <i
+                  data-lucide="map-pin"
+                  class="w-3.5 h-3.5 mr-1 text-slate-400"
+                ></i>
+                Location
+              </p>
+            </div>
+
+            <div class="flex items-center space-x-2">
+              <button
+                id="btn-track-share-whatsapp"
+                onclick="shareCurrentTrackedWhatsApp()"
+                class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl flex items-center transition shadow-sm"
+              >
+                <i data-lucide="share-2" class="w-3.5 h-3.5 mr-1"></i>
+                <span>Share</span>
+              </button>
+              <button
+                id="btn-track-download-pdf"
+                class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl flex items-center transition"
+              >
+                <i
+                  data-lucide="download"
+                  class="w-4 h-4 mr-1.5 text-blue-700"
+                ></i>
+                <span>Official PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Authority Mapped -->
+          <div
+            class="p-4 bg-slate-50 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"
+          >
+            <div>
+              <div class="text-slate-500 font-medium">
+                Responsible Authority:
+              </div>
+              <div
+                id="track-authority-display"
+                class="font-bold text-slate-900 mt-0.5"
+              >
+                MCD
+              </div>
+            </div>
+            <div>
+              <div class="text-slate-500 font-medium">Field Division:</div>
+              <div
+                id="track-dept-display"
+                class="font-bold text-slate-900 mt-0.5"
+              >
+                Roads Division
+              </div>
+            </div>
+            <div>
+              <div class="text-slate-500 font-medium">Date Registered:</div>
+              <div
+                id="track-created-display"
+                class="font-bold text-slate-900 mt-0.5"
+              >
+                -
+              </div>
+            </div>
+            <div id="track-officer-info">
+              <div class="text-slate-500 font-medium">
+                Assigned Field Officer:
+              </div>
+              <div class="font-bold text-blue-800 mt-0.5">
+                <span id="track-officer-name">Er. Rajesh Sharma</span>
+                <span
+                  id="track-officer-contact"
+                  class="text-slate-500 font-normal ml-1"
+                  >(011-23225211)</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Resolution Box (If resolved) -->
+          <div
+            id="track-resolution-box"
+            class="hidden p-4 bg-emerald-50 border border-emerald-200 rounded-2xl space-y-2"
+          >
+            <div
+              class="flex items-center text-emerald-800 font-bold text-xs uppercase tracking-wide"
+            >
+              <i
+                data-lucide="check-circle"
+                class="w-4 h-4 mr-1.5 text-emerald-600"
+              ></i>
+              <span>Resolution Remarks & On-site Verification</span>
+            </div>
+            <p
+              id="track-resolution-text"
+              class="text-xs text-emerald-950 font-medium"
+            ></p>
+            <img
+              id="track-resolution-photo"
+              src=""
+              alt="Resolution Proof"
+              class="hidden h-40 rounded-xl object-cover border border-emerald-200 mt-2"
+            />
+          </div>
+
+          <!-- Step-by-Step Timeline -->
+          <div>
+            <h4
+              class="font-bold text-slate-900 text-sm mb-4"
+              data-i18n="timeline_title"
+            >
+              Resolution Timeline
+            </h4>
+            <div id="track-timeline" class="space-y-0"></div>
+          </div>
+
+          <!-- Citizen Feedback Section -->
+          <div
+            id="track-feedback-section"
+            class="hidden p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-4"
+          >
+            <div>
+              <div class="font-bold text-slate-900 text-xs mb-2">
+                Rate the Resolution Quality:
+              </div>
+              <div class="flex gap-2 items-center">
+                <select
+                  id="feedback-rating"
+                  class="p-2 rounded-lg border border-slate-300 text-xs font-bold"
+                >
+                  <option value="5">⭐⭐⭐⭐⭐ Excellent (5/5)</option>
+                  <option value="4">⭐⭐⭐⭐ Good (4/5)</option>
+                  <option value="3">⭐⭐⭐ Satisfactory (3/5)</option>
+                  <option value="2">⭐⭐ Needs Improvement (2/5)</option>
+                  <option value="1">⭐ Unsatisfactory (1/5)</option>
+                </select>
+                <input
+                  id="feedback-notes"
+                  type="text"
+                  placeholder="Feedback remarks (optional)"
+                  class="flex-1 p-2 rounded-lg border border-slate-300 text-xs"
+                />
+                <button
+                  id="btn-submit-feedback"
+                  class="px-4 py-2 bg-blue-900 hover:bg-blue-950 text-white rounded-lg text-xs font-bold"
+                >
+                  Submit
+                </button>
+              </div>
+            </div>
+
+            <!-- Reopen Grievance Section -->
+            <div id="reopen-container" class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-slate-800">Problem Not Truly Fixed?</div>
+                <div class="text-[11px] text-slate-500">If the work was not completed properly on-site, you can reopen this ticket for supervisory escalation.</div>
+              </div>
+              <button
+                onclick="openReopenModal()"
+                class="px-3.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-xs font-bold flex items-center transition"
+              >
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 mr-1 text-rose-600"></i>
+                <span>Reopen Grievance</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reopen Complaint Modal -->
+        <div id="reopen-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-fade-in">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="font-extrabold text-slate-900 text-sm">Reopen Complaint & Escalate</h3>
+                  <p class="text-[11px] text-slate-500">Ref: <span id="reopen-modal-ref" class="font-mono font-bold text-blue-900"></span></p>
+                </div>
+              </div>
+              <button onclick="closeReopenModal()" class="text-slate-400 hover:text-slate-600">&times;</button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+              <div>
+                <label class="font-bold text-slate-700">Why was the resolution unsatisfactory?</label>
+                <textarea
+                  id="reopen-reason-input"
+                  rows="3"
+                  placeholder="Explain why the problem persists (e.g. Garbage was left on sidewalk, or pothole was only filled with mud and washed away in the rain)..."
+                  class="w-full mt-1 p-3 rounded-xl border border-slate-300 outline-none focus:border-rose-500 text-xs"
+                ></textarea>
+              </div>
+              <div class="p-3 bg-amber-50 rounded-xl text-amber-800 text-[11px] flex items-start space-x-2">
+                <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                <span>Reopening will mark status as <strong>Reopened</strong> and trigger a high-priority 24-hour escalation to the Senior Executive Engineer.</span>
+              </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+              <button onclick="closeReopenModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs">Cancel</button>
+              <button onclick="submitReopenGrievance()" class="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs flex items-center shadow-md">
+                <i data-lucide="send" class="w-3.5 h-3.5 mr-1.5"></i> Confirm Reopening
+              </button>
+            </div>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB: COMMUNITY FEED ==================== -->
+      <section id="tab-community" class="tab-content hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2
+              class="text-2xl font-extrabold text-slate-900"
+              data-i18n="community_title"
+            >
+              Nearby Civic Issues in Your City
+            </h2>
+            <p
+              class="text-xs text-slate-500 mt-1"
+              data-i18n="community_subtitle"
+            >
+              Vote on existing issues in your locality to increase
+              administrative urgency and avoid duplicate reports.
+            </p>
+          </div>
+
+          <!-- Filters -->
+          <div class="flex flex-wrap gap-2 text-xs">
+            <select
+              id="community-filter-city"
+              onchange="loadCommunityFeed()"
+              class="p-2.5 rounded-xl border border-slate-300 bg-white font-semibold outline-none"
+            ></select>
+            <select
+              id="community-filter-cat"
+              onchange="loadCommunityFeed()"
+              class="p-2.5 rounded-xl border border-slate-300 bg-white font-semibold outline-none"
+            >
+              <option value="All">All Categories</option>
+              <option value="potholes">Potholes & Roads</option>
+              <option value="garbage">Garbage & Waste</option>
+              <option value="water_supply">Water Supply</option>
+              <option value="streetlights">Streetlights</option>
+              <option value="drainage">Drainage & Sewage</option>
+            </select>
+            <select
+              id="community-filter-status"
+              onchange="loadCommunityFeed()"
+              class="p-2.5 rounded-xl border border-slate-300 bg-white font-semibold outline-none"
+            >
+              <option value="All">All Statuses</option>
+              <option value="Submitted">Submitted</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Locality Map View -->
+        <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm">
+          <div id="community-map"></div>
+        </div>
+
+        <!-- Issues List -->
+        <div id="community-list" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== TAB: HELPLINES & DIRECTORY ==================== -->
+      <section id="tab-helplines" class="tab-content hidden space-y-6">
+        <div>
+          <h2
+            class="text-2xl font-extrabold text-slate-900"
+            data-i18n="helplines_title"
+          >
+            Official Government Helplines & Portals
+          </h2>
+          <p class="text-xs text-slate-500 mt-1" data-i18n="helplines_subtitle">
+            Instant access to verified civic, emergency, and municipal contacts
+            across India.
+          </p>
+        </div>
+
+        <!-- Emergency Directory Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div
+            class="p-5 bg-white rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4"
+          >
+            <div
+              class="p-3 bg-red-100 text-red-700 rounded-xl font-mono font-extrabold text-lg"
+            >
+              112
+            </div>
+            <div>
+              <div class="font-bold text-slate-900 text-sm">
+                National Emergency Response
+              </div>
+              <div class="text-xs text-slate-500">
+                Police, Fire & Medical Emergency
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="p-5 bg-white rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4"
+          >
+            <div
+              class="p-3 bg-blue-100 text-blue-700 rounded-xl font-mono font-extrabold text-lg"
+            >
+              1916
+            </div>
+            <div>
+              <div class="font-bold text-slate-900 text-sm">
+                Drinking Water & Jal Board
+              </div>
+              <div class="text-xs text-slate-500">
+                Pipeline Leaks, Tankers & Contamination
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="p-5 bg-white rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4"
+          >
+            <div
+              class="p-3 bg-emerald-100 text-emerald-700 rounded-xl font-mono font-extrabold text-lg"
+            >
+              1913
+            </div>
+            <div>
+              <div class="font-bold text-slate-900 text-sm">
+                City Municipal Helpline
+              </div>
+              <div class="text-xs text-slate-500">
+                Garbage, Sanitation & Local Civic Issues
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="p-5 bg-white rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4"
+          >
+            <div
+              class="p-3 bg-amber-100 text-amber-700 rounded-xl font-mono font-extrabold text-lg"
+            >
+              1912
+            </div>
+            <div>
+              <div class="font-bold text-slate-900 text-sm">
+                Electricity Board (DISCOM)
+              </div>
+              <div class="text-xs text-slate-500">
+                Live Wire Hazard, Streetlights & Outages
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="p-5 bg-white rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4"
+          >
+            <div
+              class="p-3 bg-purple-100 text-purple-700 rounded-xl font-mono font-extrabold text-lg"
+            >
+              1915
+            </div>
+            <div>
+              <div class="font-bold text-slate-900 text-sm">
+                National Consumer Helpline
+              </div>
+              <div class="text-xs text-slate-500">
+                Public Service Guarantee & Consumer Rights
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="p-5 bg-white rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4"
+          >
+            <div
+              class="p-3 bg-indigo-100 text-indigo-700 rounded-xl font-mono font-extrabold text-lg"
+            >
+              1930
+            </div>
+            <div>
+              <div class="font-bold text-slate-900 text-sm">
+                Cyber Crime & Fraud Helpline
+              </div>
+              <div class="text-xs text-slate-500">
+                Online fraud & cyber safety
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key National Civic Portals -->
+        <div
+          class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4"
+        >
+          <h3 class="font-extrabold text-slate-900 text-base">
+            Key National & City Grievance Portals
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <a
+              href="https://pgportal.gov.in"
+              target="_blank"
+              class="p-4 bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-xl flex items-center justify-between transition"
+            >
+              <div>
+                <div class="font-bold text-slate-900">
+                  CPGRAMS (Central Government Portal)
+                </div>
+                <div class="text-slate-500">
+                  Department of Administrative Reforms & Public Grievances
+                </div>
+              </div>
+              <i data-lucide="external-link" class="w-4 h-4 text-blue-700"></i>
+            </a>
+
+            <a
+              href="https://swachhbharatmission.ddws.gov.in"
+              target="_blank"
+              class="p-4 bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-xl flex items-center justify-between transition"
+            >
+              <div>
+                <div class="font-bold text-slate-900">
+                  Swachhata-MoHUA (Swachh Bharat Mission)
+                </div>
+                <div class="text-slate-500">
+                  Ministry of Housing and Urban Affairs
+                </div>
+              </div>
+              <i data-lucide="external-link" class="w-4 h-4 text-blue-700"></i>
+            </a>
+
+            <a
+              href="https://mcdonline.nic.in"
+              target="_blank"
+              class="p-4 bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-xl flex items-center justify-between transition"
+            >
+              <div>
+                <div class="font-bold text-slate-900">
+                  MCD 311 Grievance Portal (Delhi)
+                </div>
+                <div class="text-slate-500">
+                  Municipal Corporation of Delhi Citizen Services
+                </div>
+              </div>
+              <i data-lucide="external-link" class="w-4 h-4 text-blue-700"></i>
+            </a>
+
+            <a
+              href="https://portal.mcgm.gov.in"
+              target="_blank"
+              class="p-4 bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-xl flex items-center justify-between transition"
+            >
+              <div>
+                <div class="font-bold text-slate-900">
+                  BMC Citizen Portal (Mumbai)
+                </div>
+                <div class="text-slate-500">
+                  Brihanmumbai Municipal Corporation Grievance Cell
+                </div>
+              </div>
+              <i data-lucide="external-link" class="w-4 h-4 text-blue-700"></i>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer
+      class="bg-white border-t border-slate-200 mt-12 py-8 text-slate-500 text-xs"
+    >
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left"
+      >
+        <div>
+          <div class="font-bold text-slate-800">All Problem One Solution</div>
+          <div class="text-slate-400 mt-0.5">
+            Empowering Indian citizens with automated civic grievance routing
+            and official redressal tracking.
+          </div>
+        </div>
+        <div class="flex items-center space-x-4">
+          <a
+            href="#home"
+            onclick="switchTab('home')"
+            class="hover:text-blue-700"
+            >Home</a
+          >
+          <a
+            href="#report"
+            onclick="switchTab('report')"
+            class="hover:text-blue-700"
+            >Report</a
+          >
+          <a
+            href="#track"
+            onclick="switchTab('track')"
+            class="hover:text-blue-700"
+            >Track</a
+          >
+          <a
+            href="#community"
+            onclick="switchTab('community')"
+            class="hover:text-blue-700"
+            >Community</a
+          >
+          <a
+            href="#helplines"
+            onclick="switchTab('helplines')"
+            class="hover:text-blue-700"
+            >Helplines</a
+          >
+        </div>
+      </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="/static/js/translations.js"></script>
+    <script src="/static/js/app.js"></script>
+  </body>
+</html>

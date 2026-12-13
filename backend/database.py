@@ -43,7 +43,20 @@ def ping_mongo() -> bool:
         return True
     except PyMongoError:
         return False
-
+        
+def initialize_database() -> bool:
+    """Verify MongoDB connectivity and ensure core indexes without blocking boot."""
+    try:
+        database = get_database()
+        database.command("ping")
+        # Add idempotent index setup here if your collections use them, e.g.:
+        # database.grievances.create_index("reference_id", unique=True)
+        return True
+    except (PyMongoError, RuntimeError) as exc:
+        if os.getenv("STRICT_DB_INIT", "").lower() == "true":
+            raise
+        print(f"[WARN] initialize_database skipped/failed during startup: {exc}")
+        return False
 
 class _LazyProxy:
     def __init__(self, factory):

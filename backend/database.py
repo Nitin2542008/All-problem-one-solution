@@ -101,15 +101,18 @@ def close_database() -> None:
             _CACHED_URI = None
 
 
-def initialize_database() -> bool:
+def initialize_database(*args: Any, **kwargs: Any) -> bool:
     """Verify MongoDB connectivity and create core indexes without blocking boot."""
+    strict = bool(kwargs.get("strict", False)) or (
+        os.getenv("STRICT_DB_INIT", "").lower() == "true"
+    )
     try:
         database = get_database()
         database.command("ping")
         database.counters.create_index("_id")
         return True
     except (PyMongoError, RuntimeError) as exc:
-        if os.getenv("STRICT_DB_INIT", "").lower() == "true":
+        if strict:
             raise
         print(f"[WARN] initialize_database skipped/failed during startup: {exc}")
         return False

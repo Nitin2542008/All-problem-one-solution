@@ -12,7 +12,6 @@ def get_mongo_uri() -> str:
     ).strip()
 
     if not uri:
-        # Allow local dev fallback only if explicitly opted in
         if os.getenv("ALLOW_LOCAL_MONGO", "").lower() == "true":
             return "mongodb://localhost:27017"
         raise RuntimeError(
@@ -32,19 +31,35 @@ def get_mongo_client() -> MongoClient:
 
 
 def get_database(db_name: str | None = None):
-    client = get_mongo_client()
-    resolved_db = (
-        db_name
-        or os.getenv("MONGO_DB_NAME")
-        or "apos_db"
-    )
-    return client[resolved_db]
+    resolved_db = db_name or os.getenv("MONGO_DB_NAME") or "apos_db"
+    return get_mongo_client()[resolved_db]
 
 
 def ping_mongo() -> bool:
     try:
-        client = get_mongo_client()
         client.admin.command("ping")
         return True
     except PyMongoError:
         return False
+
+
+class _LazyProxy:
+    def __init__(self, factory):
+        self._factory = factory
+        self._instance = None
+
+    def _resolve(self):
+        if self._instance is None:
+            self._instance = self._factory()
+        return self._instance
+
+    def __getattr__(self, name: str):
+        return getattr(self._resolve(), name)
+
+    def __getitem__(self, key):
+        return self._resolve()[key]
+
+
+# Backward-compatible exports for existing imports like `from backend.database import client, db`
+client = _LazyProxy(get_mongo_client)
+db = _LazyProxy(get_database)

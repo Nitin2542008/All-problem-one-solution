@@ -33,7 +33,9 @@ def get_mongo_client() -> MongoClient:
 def get_database(db_name: str | None = None):
     resolved_db = db_name or os.getenv("MONGO_DB_NAME") or "apos_db"
     return get_mongo_client()[resolved_db]
-
+    
+def get_db(db_name: str | None = None):
+    return get_database(db_name)
 
 def ping_mongo() -> bool:
     try:

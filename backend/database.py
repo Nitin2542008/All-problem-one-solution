@@ -1,30 +1,50 @@
-"""Shared PyMongo client; MongoDB creates collections on first write."""
 import os
-from dotenv import load_dotenv
-from pymongo import MongoClient, ReturnDocument
-
-load_dotenv()
-client = MongoClient(os.getenv("MONGODB_URI", "mongodb://localhost:27017"),
-                     serverSelectionTimeoutMS=5000)
-DB_NAME = os.getenv("MONGODB_DB", "All_problem_one_solutionDB")
+from pymongo import MongoClient
+from pymongo.errors import PyMongoError
 
 
-def get_db():
-    return client[DB_NAME]
+def get_mongo_uri() -> str:
+    uri = (
+        os.getenv("MONGO_URI")
+        or os.getenv("MONGODB_URI")
+        or os.getenv("DATABASE_URL")
+        or ""
+    ).strip()
+
+    if not uri:
+        # Allow local dev fallback only if explicitly opted in
+        if os.getenv("ALLOW_LOCAL_MONGO", "").lower() == "true":
+            return "mongodb://localhost:27017"
+        raise RuntimeError(
+            "Missing MONGO_URI environment variable. Set MONGO_URI to your "
+            "MongoDB Atlas connection string in Render Environment settings."
+        )
+    return uri
 
 
-def next_id(db, collection):
-    counter = db.counters.find_one_and_update(
-        {"_id": collection}, {"$inc": {"value": 1}}, upsert=True,
-        return_document=ReturnDocument.AFTER)
-    return counter["value"]
+def get_mongo_client() -> MongoClient:
+    uri = get_mongo_uri()
+    return MongoClient(
+        uri,
+        serverSelectionTimeoutMS=5000,
+        connectTimeoutMS=10000,
+    )
 
 
-def initialize_database(db):
-    db.command("ping")
-    db.cities.create_index("id", unique=True)
-    db.cities.create_index("name", unique=True)
-    db.grievances.create_index("id", unique=True)
-    db.grievances.create_index("reference_id", unique=True)
-    for field in ("city", "category", "status", "created_at"):
-        db.grievances.create_index(field)
+def get_database(db_name: str | None = None):
+    client = get_mongo_client()
+    resolved_db = (
+        db_name
+        or os.getenv("MONGO_DB_NAME")
+        or "apos_db"
+    )
+    return client[resolved_db]
+
+
+def ping_mongo() -> bool:
+    try:
+        client = get_mongo_client()
+        client.admin.command("ping")
+        return True
+    except PyMongoError:
+        return False
